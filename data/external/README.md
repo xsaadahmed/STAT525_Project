@@ -121,7 +121,7 @@ ACS income and BLS unemployment: **supplied**, with coverage documented below. U
   SHA-256 `f6f971dbe2ca7decb3f08fa737e6c6693adf9341d0cf78b226d2fe84a319b674`.
   The audit reproduced the reported weather and joint sample counts, and a
   separate CSV join verified county membership, geographic coverage, descriptive
-  comparisons and both economic-only refits. The annual totals were used as supplied.
+  comparisons and the economic-only refits. The annual totals were used as supplied.
   The daily records are required to check how many days were missing for a county.
 - **Reproduction.** The scripts use the committed derived CSV by default. Set
   `STAT525_WEATHER_CSV` to use a different local copy. Run

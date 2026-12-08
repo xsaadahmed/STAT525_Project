@@ -249,12 +249,15 @@ if (file.exists(weather_path)) {
   econ_formula <- res_elec_mwh_pc ~ income_10k + unemployment_rate_pct
   econ_all <- lm(econ_formula, county[included, ])
   econ_original <- lm(econ_formula, county[original_sample, ])
+  econ_excluded <- lm(econ_formula, county[included & !original_sample, ])
   econ_summary <- function(fit, label) {
     cbind(economic_table(fit, label), r2 = summary(fit)$r.squared,
           adjusted_r2 = summary(fit)$adj.r.squared, residual_se = sigma(fit))
   }
   save_table(rbind(econ_summary(econ_all, "all_economic_cases"),
-    econ_summary(econ_original, "original_joint_sample")), "degree_day_economic_sample_sensitivity")
+    econ_summary(econ_original, "original_joint_sample"),
+    econ_summary(econ_excluded, "excluded_with_economic_data")),
+    "degree_day_economic_sample_sensitivity")
 
 } else {
   message("Degree-day coverage audit skipped: original degree-day CSV not available.")

@@ -20,11 +20,28 @@ All 3,142 baseline counties have a response, income, population and a climate zo
 
 The exclusions have lower modeled use per person, higher county median incomes, and larger populations by both mean and median. They are concentrated geographically: all eight historical Connecticut counties and Kalawao County, Hawaii. All are missing a matched unemployment rate. The supplied BLS file lists Connecticut's nine planning regions instead of the eight historical county identifiers, consistent with BLS's published geography change. Kalawao has no matching record in the supplied file. No boundary crosswalk or imputation was used. Connecticut is absent from the model, so near-complete nationwide county coverage does not imply coverage in every state. See [sample description](../outputs/final_economic_climate_zone/sample_description.csv) and [BLS geography change](https://www.bls.gov/lau/geography-and-data-changes-in-2025.htm).
 
-### Historical degree-day sample — county-level comparison pending
+### Historical degree-day sample
 
-The submitted progress report records **3,142 baseline → 3,001 matched → 1,937 complete weather → 1,929 complete weather and economics**. Differences imply 141 unmatched, 1,064 matched with incomplete weather, and 8 weather-complete counties missing economics. The original joint model covered 61.4% of baseline counties. The NaNDA source covers the contiguous United States and Washington, D.C., which excludes the 29 Alaska and five Hawaii baseline counties by design. The remaining geographic pattern and the differences in electricity use, income, unemployment, and population cannot be measured from these totals. The categorical zone choice greatly improves coverage and gives up continuous heating and cooling information.
+The [committed CSV supplied by Aidan](../data/external/nanda_degree_days_2016.csv) reproduced the progress-report counts. Of 3,142 baseline counties, 141 had no weather match, 1,064 matched but lacked complete annual weather, and eight had complete weather but lacked matched economic data. The original joint sample retained 1,929 counties (61.4%). All 29 Alaska and five Hawaii counties had no match because the NaNDA source covers the contiguous United States and Washington, D.C. All eight historical Connecticut counties had complete weather and were excluded from the joint sample because they lacked matched unemployment rates. The annual CSV does not show how many daily observations are missing for each county. [Sample accounting](../outputs/final_economic_climate_zone/degree_day_sample_accounting.csv) · [ICPSR dataset 14](https://www.icpsr.umich.edu/sites/nanda/view/studies/38858/datasets/14)
 
-No copy of the actual original file was located in available project directories, repository history or branches. ICPSR redirected the download to sign-in. Aidan can supply the original derived `data/external/nanda_degree_days_2016.csv` (`county_fips`, `hdd65`, `cdd65`, retaining incomplete rows) or the original **ICPSR 38858 v1, dataset 14, 2016 Average Temperatures** delimited TSV. Put the latter at `data/external/downloads/nanda_climate_data.tsv` and run `Rscript R/prepare_nanda_climate.R` before the final analysis. The analysis checks the three reported sample counts and, if they agree, writes county membership, coverage by state and zone, included/excluded descriptive summaries for each sample definition, and identical income/unemployment regressions on the 3,133 economic cases and the historical joint sample. Review geography and input provenance if counts disagree. Compare effect sizes, direction and fit once verified. Observed differences can identify limits on generalizability without identifying the selection mechanism. [ICPSR dataset 14](https://www.icpsr.umich.edu/sites/nanda/view/studies/38858/datasets/14)
+| County characteristic | Original joint sample (1,929) | Excluded (1,213) |
+| --- | ---: | ---: |
+| Median modeled electricity use (MWh/person) | 4.57 | 5.26 |
+| Median of county median household incomes | $47,396 | $43,923 |
+| Median unemployment rate | 4.8% | 5.3% |
+| Median county population | 34,813 | 18,542 |
+
+The excluded-group unemployment median uses the 1,204 available rates. Joint coverage ranged from 27% in Kentucky and 31% in Georgia to 100% in Oregon, Utah and Wyoming. It was 82% in climate zone 6 and 0% in zone 8 (nine baseline counties). The geographic and descriptive differences limit generalization of the earlier degree-day results. They do not establish what the degree-day slopes would have been in the excluded counties. The categorical-zone analysis covers more counties and gives up continuous heating and cooling information. [Descriptive comparisons](../outputs/final_economic_climate_zone/degree_day_coverage_comparison.csv) · [State coverage](../outputs/final_economic_climate_zone/degree_day_coverage_by_state_abbr.csv) · [Zone coverage](../outputs/final_economic_climate_zone/degree_day_coverage_by_climate_zone.csv)
+
+As a descriptive sensitivity check, the same income-and-unemployment regression was fitted separately on two non-overlapping samples:
+
+| Economics-only model | Original joint sample (1,929) | Excluded with complete economics (1,204) |
+| --- | ---: | ---: |
+| Income slope (MWh/person per $10,000) | −0.292 | −0.320 |
+| Unemployment slope (MWh/person per percentage point) | −0.080 | −0.123 |
+| In-sample R² | 7.3% | 11.8% |
+
+Both slopes are negative in both groups. The unemployment slope is more negative among the excluded counties. These are descriptive comparisons without a formal test of differences between groups. The combined 3,133-county fit is also available and includes both groups. The progress report's 16.6-point gain measured what degree days added after economics in the historical sample. The final 6.38-point gain measures what economics adds after climate zone in the revised sample. The predictor block, conditioning variables, and counties differ. [Economic-only refits](../outputs/final_economic_climate_zone/degree_day_economic_sample_sensitivity.csv)
 
 ## Exploration and initial models
 
@@ -57,7 +74,7 @@ The [diagnostic panel](../outputs/final_economic_climate_zone/diagnostics.png) s
 | Climate zone | 19.84% | 26.22% | 6.38 |
 | Climate zone and state indicators | 66.89% | 67.05% | 0.16 |
 
-On the same counties, using state indicators in both nested models reduces the slope magnitudes to −0.051 and −0.013 in the same units. Much of the economics block's explanatory contribution overlaps with variation captured by state differences. Conditioning on state changes the comparison. Infrastructure, prices, policy, housing, finer climate differences and estimate construction are possible contributors.
+On the same counties, using state indicators in both nested models reduces the slope magnitudes to −0.051 and −0.013 in the same units. Income and unemployment added 6.4 percentage points of explained variation after climate zone and 0.2 points when state was also included. Much of the economics block's explanatory contribution overlaps with variation captured by state differences. Conditioning on state changes the comparison. Infrastructure, prices, policy, housing, finer climate differences and estimate construction are possible contributors.
 
 ### Supporting checks
 
@@ -73,13 +90,13 @@ The methodology also describes EIA-based calibration, including utility geograph
 ## Presentation and individual report outline
 
 1. **Question and motivation.** Ask how much income and unemployment add jointly after broad climate adjustment.
-2. **Data and sample.** Define the outcome, units and FIPS join. Show the historical coverage counts separately from the nine current exclusions.
+2. **Data and sample.** Define the outcome, units and FIPS join. Summarize who was excluded from the historical joint sample separately from the nine current exclusions.
 3. **Exploration.** Use the three-panel marginal-relationships figure, with emphasis on the nearly flat raw unemployment slope. Use the distributions as supporting material.
 4. **Nested models.** Put both formulas on one slide or in one short section and explain climate indicators.
 5. **General linear test and explanatory power.** Use the two-row fit table and give both R² denominators. Highlight 6.38 percentage points.
 6. **Coefficients and diagnostics.** Give the slopes and increments. Use the residuals-versus-fitted and Q–Q panels for the OLS caveats. Put detailed influence and curvature results in supporting material.
 7. **State sensitivity.** Put 6.38 and 0.16 percentage points side by side, and explain the changed conditioning set. Keep HC3, CR1 and interaction details in supporting material.
-8. **Generalizability and conclusion.** Mention the modeled response, the historical comparison still pending, the current geographic exclusions and the limits of observational county data. Leave the original fuel and price analyses out of the final narrative.
+8. **Generalizability and conclusion.** Mention the modeled response, the historical sample differences and limits to generalization, the current geographic exclusions and the limits of observational county data. Leave the original fuel and price analyses out of the final narrative.
 
 For the written report, use the required three main sections. Put items 1–2 in the Introduction, 3–7 in Methods and Results, and 8 in the Conclusion.
 
@@ -94,10 +111,10 @@ AI assisted with the branch's analysis code, validation and analytical notes, an
 | Keep additive economic slopes central? | They make the joint question clear. The interaction fit captures variation by zone but introduces 14 terms and uneven group sizes. The simple quadratic adds little fit after adjustment. |
 | How prominent should the state comparison be? | It changes the gain from 6.38 to 0.16 points. Keeping it adjacent clarifies interpretation. Making it primary would change what the group is asking. |
 | How should uncertainty appear? | Classical F and OLS intervals show course methods. Residual behavior and possible dependence limit their calibration. Clustered intervals illustrate sensitivity, conditional on how clusters were defined. |
-| What can be said about the outcome and coverage? | The methodology supports a possible income-construction link. The historical missingness question requires actual county membership. Check that factual wording stays within both constraints. |
+| What can be said about the outcome and coverage? | The methodology supports a possible income-construction link. The verified historical sample differed in geography and observed characteristics. Review how to describe the limits of coverage and the income-construction caveat. |
 
 ## Reproduce
 
 From the repository root, run `Rscript R/validate_cleaned_data.R`, `Rscript R/04_final_economic_climate_zone.R`, then `Rscript R/validate_final_economic_climate_zone.R`. The primary workflow uses base R. The final validator reconstructs key calculations using the committed CSV inputs and a separate model implementation. It checks numerical reproducibility, rather than the merits of the model specification or source authenticity.
 
-The baseline validator, primary script and final-analysis validator passed under R 4.5.2 on Windows. R emitted startup locale warnings for `C.UTF-8`. The historical sample guard rejected an existing two-county synthetic fixture with the expected count mismatch. No historical county comparisons were generated from that fixture or verified on original weather data. The four generated PNGs were inspected.
+The baseline validator, primary script and final-analysis validator passed under R 4.5.2 on Windows. R emitted startup locale warnings for `C.UTF-8`. The historical sample guard rejected an existing two-county synthetic fixture with the expected count mismatch. The historical audit subsequently ran on Aidan's committed derived CSV. The validator independently reproduced county membership, coverage, descriptive comparisons and the three economic-only fits. The original daily-temperature TSV was not rerun. The four generated PNGs were inspected.

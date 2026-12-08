@@ -200,10 +200,16 @@ if (file.exists(weather_path)) {
            quantile(values, c(.25, .75), na.rm = TRUE)))
   }
   refits <- read.csv(file.path(out, "degree_day_economic_sample_sensitivity.csv"))
-  stopifnot(nrow(refits) == 4L)
-  for (label in c("all_economic_cases", "original_joint_sample")) {
-    keep <- if (label == "all_economic_cases") economic_complete else joint
-    sample <- historical[keep, ]
+  refit_samples <- list(all_economic_cases = economic_complete,
+                        original_joint_sample = joint,
+                        excluded_with_economic_data = economic_complete & !joint)
+  stopifnot(nrow(refits) == 6L, sum(refit_samples$excluded_with_economic_data) == 1204L,
+            all(!matched[historical$state_abbr %in% c("AK", "HI")]),
+            sum(historical$state_abbr %in% c("AK", "HI")) == 34L,
+            sum(historical$state_abbr == "CT") == 8L,
+            all(expected_reason[historical$state_abbr == "CT"] == "missing_economic_data"))
+  for (label in names(refit_samples)) {
+    sample <- historical[refit_samples[[label]], ]
     y_hist <- sample$res_elec_mwh_pc
     m <- lm.fit(cbind(1, sample$median_household_income / 10000,
                      sample$unemployment_rate_pct), y_hist)
