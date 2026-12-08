@@ -91,7 +91,7 @@ After checks pass, it writes **22 columns** to separate `data/county_with_extern
 
 ## Provenance status
 
-ACS income and BLS unemployment: **supplied**, with coverage documented below. USDA RUCC: **supplied from the user-provided 2013 file**, with coverage below. All three canonical inputs are available; the final merge remains an explicit separate operation and has not been run by the price-analysis script. The NaNDA audit was reproduced using the original derived CSV supplied by Aidan. The input CSV is kept outside the repository.
+ACS income and BLS unemployment: **supplied**, with coverage documented below. USDA RUCC: **supplied from the user-provided 2013 file**, with coverage below. All three canonical inputs are available; the final merge remains an explicit separate operation and has not been run by the price-analysis script. The NaNDA audit was reproduced using the original derived CSV supplied by Aidan. The derived CSV is committed at `data/external/nanda_degree_days_2016.csv`.
 
 
 ### NaNDA county heating and cooling degree days, 2016
@@ -123,8 +123,8 @@ ACS income and BLS unemployment: **supplied**, with coverage documented below. U
   separate CSV join verified county membership, geographic coverage, descriptive
   comparisons and both economic-only refits. The annual totals were used as supplied.
   The daily records are required to check how many days were missing for a county.
-- **Reproduction.** Place the derived CSV at `data/external/nanda_degree_days_2016.csv`
-  or set `STAT525_WEATHER_CSV` to a local path. Run
+- **Reproduction.** The scripts use the committed derived CSV by default. Set
+  `STAT525_WEATHER_CSV` to use a different local copy. Run
   `Rscript R/04_final_economic_climate_zone.R` and
   `Rscript R/validate_final_economic_climate_zone.R`. To regenerate the input from
   daily data, place the original dataset 14 delimited TSV at
