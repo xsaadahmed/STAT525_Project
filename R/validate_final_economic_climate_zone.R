@@ -25,4 +25,38 @@ Q <- qr.Q(b$qr)
 se <- sqrt(diag(solve(crossprod(X)) %*% crossprod(X*b$residuals/(1-rowSums(Q^2))) %*% solve(crossprod(X))))
 same(coef$hc3_high,tail(b$coefficients + qt(.975,b$df.residual)*se,2))
 same(coef$hc3_low,tail(b$coefficients - qt(.975,b$df.residual)*se,2))
-cat("PASS: independent CSV join and QR refits reproduce sample, fit, block test, slopes and HC3 intervals.\n")
+cat("PASS: separate CSV join and QR refits reproduce sample, fit, block test, slopes and HC3 intervals.\n")
+# Check follow-up comparisons using CSV joins and independently constructed designs.
+S <- model.matrix(~factor(state_abbr), x)[, -1, drop = FALSE]
+XS <- cbind(X, S)
+state_reduced <- lm.fit(cbind(Z, S), y)
+state_full <- lm.fit(XS, y)
+zi <- model.matrix(~factor(climate_zone) *
+  (I(median_household_income/10000) + unemployment_rate_pct), x)
+interacted <- lm.fit(zi, y)
+followup <- read.csv(file.path(out, "followup_model_comparison.csv"))
+rsq <- function(fit) 1 - sum(fit$residuals^2) / total
+same(followup$reduced_r2, c(rsq(a), rsq(state_reduced), rsq(b)))
+same(followup$full_r2, c(rsq(b), rsq(state_full), rsq(interacted)))
+clustered <- read.csv(file.path(out, "state_cluster_slopes.csv"))
+group <- split(seq_along(y), x$state_abbr)
+for (model_name in unique(clustered$model)) {
+  state <- model_name == "zone_state_plus_economics"
+  M <- if (state) XS else X
+  fit <- if (state) state_full else b
+  V <- solve(crossprod(M))
+  meat <- Reduce(`+`, lapply(group, function(i) {
+    score <- crossprod(M[i, , drop = FALSE], fit$residuals[i])
+    tcrossprod(score)
+  }))
+  G <- length(group)
+  se <- sqrt(diag(V %*% meat %*% V) * G/(G-1) * (nrow(M)-1)/fit$df.residual)[9:10]
+  # Economic columns follow the eight zone design columns in both designs.
+  coef <- fit$coefficients[9:10]
+  rows <- clustered[clustered$model == model_name, ]
+  stopifnot(all(rows$states == G))
+  same(rows$estimate, coef)
+  same(rows$cluster_low, coef - qt(.975, G-1)*se)
+  same(rows$cluster_high, coef + qt(.975, G-1)*se)
+}
+cat("PASS: separate calculations reproduce state and zone follow-up fit and clustered intervals.\n")

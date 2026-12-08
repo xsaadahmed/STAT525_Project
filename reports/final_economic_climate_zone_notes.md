@@ -21,7 +21,7 @@ counties and Kalawao County, Hawaii. All baseline counties had income and a
 climate zone. No outliers were removed from the main models. The reduced model
 included climate zone alone. The full model added income in increments of
 $10,000 and unemployment in percentage points, with common economic slopes
-across zones. The increase in R² measures the improvement in in-sample fit
+across zones as a modeling simplification. The increase in R² measures the improvement in in-sample fit
 for the economic variables as a block.
 
 ## Results draft
@@ -50,22 +50,63 @@ Income and unemployment were moderately negatively correlated (r = −0.438),
 and their full-model VIFs were 1.30 and 1.37. The joint contribution is the
 primary answer. The slopes describe separate conditional associations.
 
+## Follow-up analyses
+
+Two follow-up comparisons used the same 3,133 counties as the primary models.
+The first added state indicators to both models to account for differences in
+average electricity use between states. The second allowed the economic slopes
+to differ by climate zone, retaining both main terms. This uses 14 extra
+interaction coefficients. A separate inference check used CR1 standard errors
+clustered by state with a t reference on 49 degrees of freedom, allowing
+correlated errors within each of the 50 states. This assumes independent state
+clusters.
+
+| Adjustment in both models | Reduced R² | R² after adding economics | Gain in R² |
+| --- | ---: | ---: | ---: |
+| Climate zone | 19.84% | 26.22% | 6.38 percentage points |
+| Climate zone and state | 66.89% | 67.05% | 0.16 percentage points |
+
+The economic variables added 6.38 percentage points after climate zone alone.
+Most of the gain disappeared after also accounting for differences in state
+averages. The income and unemployment slopes fell in magnitude from −0.254
+and −0.136 to −0.051 and −0.013, respectively, in the same units. This suggests
+that state-level differences account for much of the original association.
+State indicators may capture energy policies, fuel use, prices, finer climate
+differences, or features of the NREL estimates. The comparison cannot determine
+which factors account for the change.
+
+| Adjustment | Income, 95% state-cluster CI | Unemployment, 95% state-cluster CI |
+| --- | ---: | ---: |
+| Climate zone | [−0.410, −0.098] | [−0.245, −0.027] |
+| Climate zone and state | [−0.108, +0.005] | [−0.039, +0.014] |
+
+Clustering changes uncertainty while holding the fitted model fixed. Adding
+state indicators changes the model and the slopes. The climate-zone adjustment yields substantially wider clustered intervals than HC3. With
+state indicators, both clustered intervals include zero.
+
+Allowing both economic slopes to differ by climate zone raised in-sample R²
+from 26.22% to 29.71% (classical F(14, 3109) = 11.00, p < 0.001).
+This indicates better in-sample fit under a more flexible specification.
+The classical test relies on independent, constant-variance errors.
+Zone-specific estimates are exploratory, especially for zones with 7 and 9
+counties. The main slopes are pooled summaries across zones.
+
 ## Diagnostics and interpretation
 
 Residual spread varied across fitted values, and the Q–Q plot departed from the
 reference line in the tails. Residual SD ranged from 0.77 to 1.22 MWh/person across
 fitted-value quartiles. The HC3 intervals allow unequal variance under independent
-observations. Geographic dependence may still affect both the usual test and the
-intervals. The main claim is the observed increase in explained variation.
+observations. The state-cluster check above measures sensitivity to dependence
+within states. Dependence across states remains possible. The main claim is the observed increase in explained variation.
 
 Monroe County, Florida had the largest Cook's distance (0.094). Removing it
 changed the economic slopes by less than 0.001 MWh/person at their stated
 increments. Zone codes 1 and 8 contain only 7 and 9 counties, respectively.
 Omitting both small categories as a separate sensitivity check left the slopes
 close to the main estimates (−0.253 and −0.136). Full models retain these counties.
-The evidence supports a common-slope descriptive starting point. The figures
-suggest that potential curvature warrants discussion, particularly for
-unemployment, with sparse data at the highest rates.
+The pooled slopes simplify the primary comparison. The figures suggest that
+potential curvature warrants discussion, particularly for unemployment, with
+sparse data at the highest rates.
 
 The outcome is modeled historical electricity use, and this observational
 county analysis supports associations. Housing, fuel availability, and
@@ -82,6 +123,8 @@ without complete weather, and 8 weather-complete counties lacking an economic
 predictor. About 39% of baseline counties were outside the original joint
 sample. Those counts come from the submitted report.
 
+The main analysis uses the baseline categorical zones to preserve geographic
+coverage. This changes the climate measure from the earlier degree-day analysis.
 The actual included/excluded county comparison requires the original
 NaNDA-derived county CSV or the original TSV used by the group. Neither is
 committed on main or the original analysis branch. To complete it, place the
@@ -100,5 +143,8 @@ It uses base R and writes CSVs and two PNG figures to
 outputs/final_economic_climate_zone. The exploratory figure shows marginal
 patterns on the common analysis sample. The diagnostics figure describes the
 full model. Source details are in docs/data_dictionary.md and
-data/external/README.md. Cite the NREL, Census ACS, and BLS sources and tailor
+data/external/README.md. The companion validation script reproduces selected calculations from the same
+committed inputs using a separate CSV join and QR regressions. It checks numerical
+agreement. It does not adjudicate model choice or verify source authenticity.
+Cite the NREL, Census ACS, and BLS sources and tailor
 the AI assistance disclosure to cover analysis code, verification and drafting.

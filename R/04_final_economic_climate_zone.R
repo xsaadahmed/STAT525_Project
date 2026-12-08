@@ -97,6 +97,53 @@ png(file.path(out, "diagnostics.png"), width = 1500, height = 1050, res = 170)
 par(mfrow = c(2, 2), mar = c(4.2, 4.4, 2.4, 2))
 plot(full, which = c(1, 2, 3, 5), labels.id = d$county_fips, id.n = 3, cex = .47)
 dev.off()
+# Follow-up comparisons use the same rows as the original question.
+# State indicators absorb average differences between states.
+state_reduced <- update(reduced, . ~ . + factor(state_abbr))
+state_full <- update(full, . ~ . + factor(state_abbr))
+zone_interactions <- update(full, . ~ climate_zone * (income_10k + unemployment_rate_pct))
+compare_models <- function(small, large, name) {
+  stopifnot(identical(rownames(model.frame(small)), rownames(model.frame(large))))
+  test <- anova(small, large)
+  r2_small <- summary(small)$r.squared
+  r2_large <- summary(large)$r.squared
+  data.frame(comparison = name, n = nobs(large), reduced_r2 = r2_small,
+    full_r2 = r2_large, delta_r2 = r2_large - r2_small,
+    F = test$F[2], numerator_df = test$Df[2], denominator_df = df.residual(large),
+    p_ols = test[["Pr(>F)"]][2])
+}
+save_table(rbind(compare_models(reduced, full, "economic_block_after_zone"),
+  compare_models(state_reduced, state_full, "economic_block_after_zone_and_state"),
+  compare_models(full, zone_interactions, "allow_slopes_to_vary_by_zone")),
+  "followup_model_comparison")
+
+# CR1 allows dependence within states, treating states as independent clusters.
+state_cluster_slopes <- function(m, name) {
+  X <- model.matrix(m)
+  group <- d$state_abbr[match(rownames(X), rownames(d))]
+  n <- nrow(X); p <- ncol(X); G <- length(unique(group))
+  stopifnot(!anyNA(group), m$rank == p, G > 1)
+  scores <- rowsum(X * residuals(m), group)
+  bread <- chol2inv(chol(crossprod(X)))
+  correction <- (G / (G - 1)) * ((n - 1) / (n - p))
+  se <- setNames(sqrt(diag(correction * bread %*% crossprod(scores) %*% bread)), colnames(X))
+  b <- coef(m)[economic_terms]; se <- se[economic_terms]; crit <- qt(.975, G - 1)
+  data.frame(model = name, term = economic_terms, estimate = b, n = n, states = G,
+    cluster_se = se, cluster_low = b - crit * se, cluster_high = b + crit * se,
+    cluster_p = 2 * pt(-abs(b / se), G - 1), row.names = NULL)
+}
+save_table(rbind(state_cluster_slopes(full, "zone_plus_economics"),
+  state_cluster_slopes(state_full, "zone_state_plus_economics")), "state_cluster_slopes")
+
+# Each zone's slopes in the interacted fit equal those from a separate zone fit.
+# Small zones can have unstable slopes. These estimates are exploratory.
+save_table(do.call(rbind, lapply(split(d, d$climate_zone), function(rows) {
+  m <- lm(res_elec_mwh_pc ~ income_10k + unemployment_rate_pct, rows)
+  data.frame(zone = as.character(rows$climate_zone[1]), n = nrow(rows),
+    income_slope = unname(coef(m)["income_10k"]),
+    unemployment_slope = unname(coef(m)["unemployment_rate_pct"]))
+})), "zone_specific_slopes")
+
 # Optional follow-up to the original degree-day coverage concern.
 # The historical climate CSV must be generated from the original NaNDA input.
 weather_path <- "data/external/nanda_degree_days_2016.csv"
