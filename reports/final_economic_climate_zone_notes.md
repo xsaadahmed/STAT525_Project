@@ -24,6 +24,8 @@ The exclusions have lower modeled use per person, higher county median incomes, 
 
 The [committed CSV supplied by Aidan](../data/external/nanda_degree_days_2016.csv) reproduced the progress-report counts. Of 3,142 baseline counties, 141 had no weather match, 1,064 matched but lacked complete annual weather, and eight had complete weather but lacked matched economic data. The original joint sample retained 1,929 counties (61.4%). All 29 Alaska and five Hawaii counties had no match because the NaNDA source covers the contiguous United States and Washington, D.C. All eight historical Connecticut counties had complete weather and were excluded from the joint sample because they lacked matched unemployment rates. The annual CSV does not show how many daily observations are missing for each county. [Sample accounting](../outputs/final_economic_climate_zone/degree_day_sample_accounting.csv) · [ICPSR dataset 14](https://www.icpsr.umich.edu/sites/nanda/view/studies/38858/datasets/14)
 
+The original FIPS join counted Oglala Lakota County, South Dakota (`46102`), as unmatched. The NaNDA file has complete annual totals under the county's former code, `46113` (Shannon County). Both economic predictors are available for `46102`, so mapping this code alone would increase the joint sample to 1,930. The audit retains the original join to reproduce the 1,929-county progress-report sample. [Census Bureau geography changes](https://www.census.gov/programs-surveys/acs/technical-documentation/table-and-geography-changes/2015/geography-changes.html)
+
 | County characteristic | Original joint sample (1,929) | Excluded (1,213) |
 | --- | ---: | ---: |
 | Median modeled electricity use (MWh/person) | 4.57 | 5.26 |

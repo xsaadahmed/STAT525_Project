@@ -1,6 +1,6 @@
 # Canonical external county data
 
-This directory contains canonical ACS income, BLS unemployment and USDA RUCC inputs; the NaNDA climate CSV still requires local generation. Do not create dummy CSVs or merge current-year substitutes. Keep the 19-column NREL baseline unchanged. All paths below are relative to the project root.
+This directory contains canonical ACS income, BLS unemployment and USDA RUCC inputs, along with the committed NaNDA degree-day CSV. Do not create dummy CSVs or merge current-year substitutes. Keep the 19-column NREL baseline unchanged. All paths below are relative to the project root.
 
 ## Agreed files and schemas
 
