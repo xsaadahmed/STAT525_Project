@@ -1,0 +1,10 @@
+"county_fips","county_state_name","climate_zone","missing_income","missing_unemployment"
+"09001","Fairfield County, CT","5",FALSE,TRUE
+"09003","Hartford County, CT","5",FALSE,TRUE
+"09005","Litchfield County, CT","5",FALSE,TRUE
+"09007","Middlesex County, CT","5",FALSE,TRUE
+"09009","New Haven County, CT","5",FALSE,TRUE
+"09011","New London County, CT","5",FALSE,TRUE
+"09013","Tolland County, CT","5",FALSE,TRUE
+"09015","Windham County, CT","5",FALSE,TRUE
+"15005","Kalawao County, HI","1",FALSE,TRUE
