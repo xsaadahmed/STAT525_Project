@@ -4,3 +4,4 @@
 /R/00_data_preparation.R -text whitespace=cr-at-eol
 /docs/data_dictionary.md -text whitespace=cr-at-eol
 /docs/cleaning_report.md -text whitespace=cr-at-eol
+/data/external/nanda_degree_days_2016.csv -text whitespace=cr-at-eol

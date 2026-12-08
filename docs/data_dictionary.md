@@ -195,4 +195,4 @@ RDS numeric variables are double precision. County FIPS and text identifiers are
 
 ## Future predictors absent from this output
 
-`median_household_income` (Census ACS), `unemployment_rate_pct` (BLS LAUS), and `rucc_2013` (USDA ERS) remain unavailable and have not been added, retrieved, inferred, or merged. Use `county_fips` after checking external geography and vintage. Candidate later sources are 2016 ACS five-year income, 2016 annual-average unemployment, and 2013 RUCC.
+`median_household_income` (2012–2016 Census ACS), `unemployment_rate_pct` (2016 BLS LAUS annual average), and `rucc_2013` (2013 USDA ERS) are available in separate canonical files and are outside the 19-column baseline. Join with five-character `county_fips` after checking geography. See the [external data provenance](../data/external/README.md) and [final model sample notes](../reports/final_economic_climate_zone_notes.md).

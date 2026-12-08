@@ -1,14 +1,14 @@
 # Canonical external county data
 
-This directory contains canonical ACS income, BLS unemployment and USDA RUCC inputs; the NaNDA climate CSV still requires local generation. Do not create dummy CSVs or merge current-year substitutes. Keep the 19-column NREL baseline unchanged. All paths below are relative to the project root.
+This directory contains canonical ACS income, BLS unemployment and USDA RUCC inputs, along with the committed NaNDA degree-day CSV. Do not create dummy CSVs or merge current-year substitutes. Keep the 19-column NREL baseline unchanged. All paths below are relative to the project root.
 
 ## Agreed files and schemas
 
 Each real canonical UTF-8 CSV must have exactly two columns, one header and at most one record per county. Column order may vary. Store FIPS as five-digit strings, unformatted numeric values without currency symbols or thousands separators, and genuine unavailable values as blank or `NA`. Never leave numeric source suppression codes as ordinary values; interpret them using source documentation and record the decision.
 
-| Future file | Exact columns | Source / vintage / units | Owner |
+| Committed file | Exact columns | Source / vintage / units | Owner |
 | --- | --- | --- | --- |
-| `data/external/acs_income_2016.csv` | `county_fips`, `median_household_income` | Census **2016 ACS 5-year**, county estimates, candidate `B19013_001E`; dollars, not thousands | Aidan |
+| `data/external/acs_income_2016.csv` | `county_fips`, `median_household_income` | Census **2016 ACS 5-year**, county estimates, `B19013_001E`; dollars, not thousands | Aidan |
 | `data/external/bls_unemployment_2016.csv` | `county_fips`, `unemployment_rate_pct` | BLS LAUS **2016 annual-average county** unemployment rate; percentages on **0–100** scale | Aidan |
 | `data/external/usda_rucc_2013.csv` | `county_fips`, `rucc_2013` | USDA ERS **2013** Rural–Urban Continuum Codes; integer categories **1–9** | Ray |
 
@@ -18,7 +18,7 @@ Authoritative source entry points and variable documentation:
 - [BLS Local Area Unemployment Statistics](https://www.bls.gov/lau/): select the 2016 annual-average county rate and document release/revision date. Do not average arbitrary monthly percentages or infer unemployment from NREL employment counts. Verify a published 5.2 percent remains 5.2, not 0.052.
 - [USDA ERS Rural–Urban Continuum Codes](https://www.ers.usda.gov/data-products/rural-urban-continuum-codes): explicitly choose the **2013 historical release**, not the site's newer default release. Codes 1–3 are metro and 4–9 nonmetro; this county classification is not identical to an urban/rural household classification. Use an unordered factor unless a specific later model justifies another encoding.
 
-These links are metadata/instructions, not downloaded datasets. No external observations have been retrieved or merged by this integration.
+The final climate-zone analysis joins the committed ACS and BLS files in memory. USDA RUCC is retained for the earlier price analysis. Provenance and coverage are listed below.
 
 ## FIPS and geography checks
 
@@ -42,7 +42,7 @@ The helper can validate one real file independently; this does not create an enr
 
 ```r
 source("R/00_merge_external_data.R")
-# After the real ACS file exists (not runnable before it is added):
+# To validate the committed ACS input:
 # income <- read_canonical_external("data/external/acs_income_2016.csv",
 #                                   "median_household_income")
 ```
@@ -67,7 +67,7 @@ A one-source example for later use, kept in memory in Aidan's script (requires `
 # # Preserve missing external values; form model-specific subsets later.
 ```
 
-Saad can start baseline energy work now. Aidan can begin climate work and independently add income/unemployment later. Ray can begin price/emissions work and independently add RUCC later. Do not save partial results using the common final-enriched filenames.
+Individual analyses can use an in-memory join without writing shared enriched files.
 
 ## Explicit common final merge
 
@@ -91,7 +91,7 @@ After checks pass, it writes **22 columns** to separate `data/county_with_extern
 
 ## Provenance status
 
-ACS income and BLS unemployment: **supplied**, with coverage documented below. USDA RUCC: **supplied from the user-provided 2013 file**, with coverage below. All three canonical inputs are available; the final merge remains an explicit separate operation and has not been run by the price-analysis script. NaNDA climate is prepared by the script below but its generated CSV is not committed; reported weather coverage requires the original download to reproduce.
+ACS income and BLS unemployment: **supplied**, with coverage documented below. USDA RUCC: **supplied from the user-provided 2013 file**, with coverage below. All three canonical inputs are available; the final merge remains an explicit separate operation and has not been run by the price-analysis script. The NaNDA audit was reproduced using the original derived CSV supplied by Aidan. The derived CSV is committed at `data/external/nanda_degree_days_2016.csv`.
 
 
 ### NaNDA county heating and cooling degree days, 2016
@@ -117,11 +117,19 @@ ACS income and BLS unemployment: **supplied**, with coverage documented below. U
   1064 had missing totals. The preparation script
   prints the FIPS codes found in only one of the two datasets.
 
-- **Reproduction.** Place the original 2016 NaNDA temperature TSV in
-  `data/external/downloads/`. From the project root, run
-  `source("R/prepare_nanda_climate.R")`. The script writes
-  `data/external/nanda_degree_days_2016.csv` and checks its coverage against
-  `data/cleaned_data.rds`.
+- **Audit input.** Aidan supplied the derived `nanda_degree_days_2016.csv`, with
+  SHA-256 `f6f971dbe2ca7decb3f08fa737e6c6693adf9341d0cf78b226d2fe84a319b674`.
+  The audit reproduced the reported weather and joint sample counts, and a
+  separate CSV join verified county membership, geographic coverage, descriptive
+  comparisons and the economic-only refits. The annual totals were used as supplied.
+  The daily records are required to check how many days were missing for a county.
+- **Reproduction.** The scripts use the committed derived CSV by default. Set
+  `STAT525_WEATHER_CSV` to use a different local copy. Run
+  `Rscript R/04_final_economic_climate_zone.R` and
+  `Rscript R/validate_final_economic_climate_zone.R`. To regenerate the input from
+  daily data, place the original dataset 14 delimited TSV at
+  `data/external/downloads/nanda_climate_data.tsv` and run
+  `Rscript R/prepare_nanda_climate.R` first. [ICPSR dataset 14](https://www.icpsr.umich.edu/sites/nanda/view/studies/38858/datasets/14)
   
   
 ### BLS county unemployment, 2016
@@ -142,7 +150,8 @@ ACS income and BLS unemployment: **supplied**, with coverage documented below. U
   unmatched NREL counties are the eight historical Connecticut counties and
   Kalawao County, Hawaii (15005). BLS reports nine Connecticut planning regions
   and 78 Puerto Rico municipios that have no corresponding FIPS in the NREL
-  baseline. We retained all BLS rows in the prepared CSV. The nine unmatched
+  baseline. BLS published the replacement of the historical county geography with planning regions. No boundary crosswalk was applied. [BLS geography notice](https://www.bls.gov/lau/geography-and-data-changes-in-2025.htm)
+  We retained all BLS rows in the prepared CSV. The nine unmatched
   NREL counties receive a missing unemployment rate when joined.
 
 - **Reproduction.** Place the workbook in `data/external/downloads/laucnty16.xlsx`.
