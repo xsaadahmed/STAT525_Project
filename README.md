@@ -1,90 +1,27 @@
-# STAT 525: County energy consumption and electricity prices
+# STAT 525 county energy project
 
-UMass Amherst Applied Regression project studying relationships among county energy use, economic characteristics, climate, electricity expenditures and emissions. See the [proposal](docs/project_proposal.md) for research questions.
+**Final research question:** How much additional variation in residential electricity use per person across U.S. counties do median household income and unemployment explain after accounting for climate zone?
 
-The validated **3,142-county, 19-column NREL baseline is ready to use**. It contains 18 source variables and one derived residential electricity-price variable. ACS income, BLS unemployment and USDA RUCC are **planned and not integrated**. Exploratory analysis, regressions and conclusions remain to be done.
+The analysis uses the 3,142-county, 19-column [NREL corrected county baseline](https://data.openei.org/submissions/149), joined by five-character FIPS to the committed [2012–2016 ACS income and 2016 BLS unemployment files](data/external/README.md). The response is modeled electricity consumption (MWh/person). The predictors are eight unordered climate categories, median household income per $10,000, and unemployment in percentage points. Both primary models use the same 3,133 complete counties. Eight historical Connecticut counties and Kalawao County, Hawaii lack matched unemployment rates.
 
-## Team responsibilities
+## Models and results
 
-| Teammate | Research responsibility | Primary file |
-| --- | --- | --- |
-| Saad | Electricity consumption versus natural gas and gasoline use | [R/01_energy_consumption.R](R/01_energy_consumption.R) |
-| Aidan | Economic factors and climate | [R/02_economic_factors.R](R/02_economic_factors.R) |
-| Ray | Electricity prices, emissions and rural–urban classification | [R/03_electricity_prices.R](R/03_electricity_prices.R) |
+Compare climate-zone indicators alone with climate zone plus income and unemployment by nested OLS and the general linear F-test. The economic block adds 6.38 percentage points of R² after climate zone alone. In a secondary comparison with state indicators in both models, the block adds 0.16 points. Supporting checks examine residual behavior, influence, curvature, uncertainty under unequal variance or within-state dependence, and variation in slopes by zone. See the [analytical notes and report outline](reports/final_economic_climate_zone_notes.md) and the [generated tables and figures](outputs/final_economic_climate_zone/).
 
-## Data and documentation
+## Reproduce from the repository root
 
-Source: [NREL City and County Energy Profiles, corrected workbook](https://data.openei.org/submissions/149), County worksheet only. Sources are mainly 2016-oriented: population/housing use 2012–2016 ACS five-year estimates, employment uses 2016 County Business Patterns, and emissions use 2016 eGRID. The workbook was completed in December 2019.
-
-- [Data dictionary](docs/data_dictionary.md): all 19 names, source columns, units and types.
-- [Cleaning and QA report](docs/cleaning_report.md): actual checks, source exceptions and original file hashes.
-- [Data README](data/README.md): formats, price formula and optional reproduction.
-- [External-data guide](data/external/README.md): agreed schemas and safe future joins.
-- [Team setup](TEAM_SETUP.md): beginner RStudio/Git instructions.
-
-## Quick start
-
-Clone this repository through RStudio **File → New Project → Version Control → Git**, using `https://github.com/xsaadahmed/STAT525_Project.git`, then open `STAT525_Project.Rproj`. Run from the project root:
-
-```r
-county <- readRDS("data/cleaned_data.rds")
-dim(county) # 3142 19
-source("R/validate_cleaned_data.R")
+```sh
+Rscript R/validate_cleaned_data.R
+Rscript R/04_final_economic_climate_zone.R
+Rscript R/validate_final_economic_climate_zone.R
 ```
 
-Loading and validating the committed data needs **base R only**, not the original XLSB or archived `readxlsb` package. The RDS preserves character FIPS and an unordered climate factor. For an explicit FIPS-safe CSV alternative, see [TEAM_SETUP.md](TEAM_SETUP.md).
+The primary workflow uses base R and the committed data. The RDS preserves the unordered climate factor and character FIPS. Original workbook preparation is optional. See the [baseline data guide](data/README.md), [dictionary](docs/data_dictionary.md), [cleaning report](docs/cleaning_report.md), and [team setup](TEAM_SETUP.md).
 
-## Project files
+## Historical degree-day coverage
 
-```text
-STAT525_Project.Rproj
-README.md
-TEAM_SETUP.md
-.gitignore
-progress_report.Rmd                  # Existing unfilled report template
-R/
-  00_data_preparation.R               # Accepted original-XLSB preparation, optional
-  00_merge_external_data.R            # Future merge helpers; no automatic merge
-  validate_cleaned_data.R             # Independent base-R checks
-  01_energy_consumption.R             # Saad
-  02_economic_factors.R               # Aidan
-  03_electricity_prices.R             # Ray
-data/
-  README.md
-  cleaned_county_data.csv
-  cleaned_data.rds
-  external/
-    README.md
-docs/
-  project_proposal.md
-  data_dictionary.md
-  cleaning_report.md
-```
+The progress report recorded 3,001 weather matches, 1,937 complete annual weather records and 1,929 complete weather/economic cases out of 3,142 baseline counties. The actual historical membership comparison is pending the original 2016 NaNDA input. Supply `data/external/nanda_degree_days_2016.csv` or prepare it from the original ICPSR dataset 14 TSV using the [external-data instructions](data/external/README.md). The final analysis automatically checks coverage and exports historical sensitivity tables when the file is present.
 
-`data/raw/` is a local ignored location for optional reproduction. The three canonical external CSVs and enriched outputs are not present yet. Their future paths and requirements are documented in [data/external/README.md](data/external/README.md).
+## Earlier project work
 
-## Adding external predictors
-
-Aidan needs `acs_income_2016.csv` and `bls_unemployment_2016.csv`; Ray needs `usda_rucc_2013.csv`. Each goes under `data/external/` after authoritative-source, units, FIPS, geography and vintage checks. Commit the real canonical CSV plus provenance and preparation code in a coordinated change. Saad can start with baseline data; Aidan can begin climate work; Ray can begin price/emissions work now.
-
-Defining the merge helpers is safe even while files are missing:
-
-```r
-source("R/00_merge_external_data.R")
-# Only after ALL three real source files are reviewed and available:
-# result <- merge_external_data()
-```
-
-An explicit final merge requires all three files, checks keys/types, reports unmatched FIPS, and preserves all baseline rows/order and missing external values. It writes separate 22-column `data/county_with_external.csv` and `.rds` files. It never overwrites the 19-column baseline. Independent one-source work is explained in the external-data guide.
-
-## Collaboration
-
-Pull before working. Edit your assigned analysis script primarily; coordinate before changing shared preparation, merge, validation, README or report files. Review diffs, stage only intended files, commit with a clear message, and push a branch/open a pull request or use the team's agreed direct-push workflow. Never force-push or silently resolve another teammate's changes. See [TEAM_SETUP.md](TEAM_SETUP.md) for commands and Git-pane steps.
-
-## Current limitations
-
-Energy values are modeled estimates. The preserved source includes **111 substantial fractional housing-unit values**, **three Gazetteer name differences**, eight climate codes without a fully verified descriptive label mapping, and 26 eGRID subregions sharing emissions-rate values. Source vintages and county-equivalent boundaries require care in future joins. There are no missing baseline values; nine natural-gas zeros and four employment zeros are genuine. Electricity price is estimated expenditure per MWh, not a utility tariff. The detailed original findings remain unchanged in the QA report.
-
-Original-data preparation was tested with **R 4.5.2 / readxlsb 0.1.61 on Windows**. That archived dependency is only needed to rebuild from XLSB; installation on other platforms is not guaranteed. Do not run preparation just to begin analysis.
-
-The proposal and `progress_report.Rmd` remain unchanged. When ready to fill and knit the report, install `rmarkdown` with `install.packages("rmarkdown")`, open the Rmd and select **Knit**. No research results are claimed by the template.
+The [proposal](docs/project_proposal.md), progress report, and original [fuel](R/01_energy_consumption.R), [economic and degree-day](R/02_economic_factors.R), and [price](R/03_electricity_prices.R) analyses are retained as historical work. The USDA rural–urban file supports the historical price analysis. The final analysis uses an in-memory join and does not require the shared enriched dataset.

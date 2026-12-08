@@ -1,0 +1,9 @@
+"sample","variable","county_n","available_n","mean","median","q1","q3"
+"included","res_elec_mwh_pc",3133,3133,4.71057178085594,4.87845557218351,3.94406188469063,5.58835999665075
+"included","median_household_income",3133,3133,47905.2317267794,46315,39728,53730
+"included","unemployment_rate_pct",3133,3133,5.28767954037664,5,4,6.2
+"included","population",3133,3133,100532.876157038,25690,10995,66919
+"excluded","res_elec_mwh_pc",9,9,3.23703568872746,3.25737549326464,3.07172811194048,3.38194572120651
+"excluded","median_household_income",9,9,71642.7777777778,68027,65625,79837
+"excluded","unemployment_rate_pct",9,0,NA,NA,NA,NA
+"excluded","population",9,9,398740.111111111,185141,151689,860874

@@ -7,7 +7,7 @@ The [corrected NREL City and County Energy Profiles workbook](https://data.opene
 | `cleaned_county_data.csv` | UTF-8 flat data, one header, full numeric precision; portable to R and other tools |
 | `cleaned_data.rds` | Same rows, values and order; genuine R serialization preserving character identifiers, numeric doubles and an unordered climate-zone factor |
 
-These committed files are ready for analysis without the original workbook or `readxlsb`. The [dictionary](../docs/data_dictionary.md) defines all variables and units. The [cleaning report](../docs/cleaning_report.md) records exact source mappings, diagnostics, hashes and limitations. Both are the original accepted documents, unchanged.
+These committed files are ready for analysis without the original workbook or `readxlsb`. The [dictionary](../docs/data_dictionary.md) defines all variables and units. The [cleaning report](../docs/cleaning_report.md) records exact source mappings, diagnostics, hashes and limitations.
 
 ## Vintage, units and keys
 
@@ -40,6 +40,6 @@ Keep the roughly 36 MB original corrected workbook separately, or at the ignored
 
 The byte-preserved validated `R/00_data_preparation.R` has project-relative paths and dependency instructions. It reconstructs `data/cleaned_county_data.csv` and `data/cleaned_data.rds` from XLSB. Archived `readxlsb` 0.1.61 was tested with R 4.5.2 on Windows; other-platform installation is not guaranteed. Coordinate before running it and review the resulting data diff.
 
-## Future external files
+## External files
 
-See [external/README.md](external/README.md) for canonical schemas and provenance requirements. The three real source CSVs are not yet present. The explicit future merge will save separate `county_with_external.csv` and `.rds` files, preserving this baseline unchanged. Do not create dummy external files or placeholder predictors.
+See [external/README.md](external/README.md) for canonical schemas and provenance requirements. The committed ACS and BLS inputs are used in memory by the final economic and climate-zone analysis. The committed USDA RUCC file supports the historical price analysis. The optional common merge saves separate enriched files. The baseline files are preserved.
