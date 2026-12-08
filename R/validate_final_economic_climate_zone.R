@@ -144,3 +144,79 @@ same(quadratic$delta_r2,rsq(q)-rsq(b))
 same(quadratic$F,(rss[2]-sum(q$residuals^2))/(sum(q$residuals^2)/q$df.residual))
 same(quadratic$p_ols,pf(quadratic$F,1,q$df.residual,lower.tail=FALSE))
 cat("PASS: exclusions, county and population coverage, mean/median/quartile summaries, zone results and the quadratic check.\n")
+
+# Check the historical coverage audit when the original derived file is available.
+weather_path <- Sys.getenv("STAT525_WEATHER_CSV",
+  unset = "data/external/nanda_degree_days_2016.csv")
+if (file.exists(weather_path)) {
+  weather <- read.csv(weather_path, colClasses = c(county_fips = "character"))
+  stopifnot(nrow(weather) == 3003L, !anyDuplicated(weather$county_fips),
+            sum(complete.cases(weather[, c("hdd65", "cdd65")])) == 1938L)
+  historical <- merge(all, transform(weather, weather_match = TRUE),
+                      by = "county_fips", all.x = TRUE, sort = FALSE)
+  matched <- !is.na(historical$weather_match)
+  weather_complete <- complete.cases(historical[, c("hdd65", "cdd65")])
+  economic_complete <- complete.cases(historical[, c("median_household_income",
+                                                    "unemployment_rate_pct")])
+  joint <- weather_complete & economic_complete
+  stopifnot(nrow(historical) == 3142L, sum(matched) == 3001L,
+            sum(weather_complete) == 1937L, sum(joint) == 1929L)
+  expected_reason <- rep("no_weather_match", nrow(historical))
+  expected_reason[matched] <- "incomplete_weather"
+  expected_reason[weather_complete] <- "missing_economic_data"
+  expected_reason[joint] <- "included"
+  membership <- read.csv(file.path(out, "degree_day_county_membership.csv"),
+                         colClasses = c(county_fips = "character"))
+  stopifnot(nrow(membership) == nrow(historical), !anyDuplicated(membership$county_fips),
+            identical(membership$reason[match(historical$county_fips, membership$county_fips)],
+                      expected_reason))
+  accounting <- read.csv(file.path(out, "degree_day_sample_accounting.csv"))
+  stopifnot(nrow(accounting) == 4L)
+  same(accounting$county_n, as.integer(table(expected_reason)[accounting$reason]))
+
+  for (field in c("state_abbr", "climate_zone")) {
+    counts <- read.csv(file.path(out, paste0("degree_day_coverage_by_", field, ".csv")))
+    stopifnot(setequal(counts$group, historical[[field]]), !anyDuplicated(counts$group))
+    for (i in seq_len(nrow(counts))) {
+      keep <- historical[[field]] == counts$group[i]
+      same(c(counts$total[i], counts$weather_complete[i], counts$joint_complete[i]),
+           c(sum(keep), sum(weather_complete[keep]), sum(joint[keep])))
+      same(c(counts$weather_share[i], counts$joint_share[i]),
+           c(mean(weather_complete[keep]), mean(joint[keep])))
+    }
+  }
+  subsets <- list(complete_weather_included = weather_complete,
+                  complete_weather_excluded = !weather_complete,
+                  original_joint_included = joint, original_joint_excluded = !joint)
+  comparisons <- read.csv(file.path(out, "degree_day_coverage_comparison.csv"))
+  stopifnot(nrow(comparisons) == 16L, setequal(comparisons$sample, names(subsets)),
+            !anyDuplicated(comparisons[c("sample", "variable")]))
+  for (i in seq_len(nrow(comparisons))) {
+    row <- comparisons[i, ]
+    values <- historical[[row$variable]][subsets[[row$sample]]]
+    same(c(row$county_n, row$available_n), c(length(values), sum(!is.na(values))))
+    same(c(row$mean, row$median, row$q1, row$q3),
+         c(mean(values, na.rm = TRUE), median(values, na.rm = TRUE),
+           quantile(values, c(.25, .75), na.rm = TRUE)))
+  }
+  refits <- read.csv(file.path(out, "degree_day_economic_sample_sensitivity.csv"))
+  stopifnot(nrow(refits) == 4L)
+  for (label in c("all_economic_cases", "original_joint_sample")) {
+    keep <- if (label == "all_economic_cases") economic_complete else joint
+    sample <- historical[keep, ]
+    y_hist <- sample$res_elec_mwh_pc
+    m <- lm.fit(cbind(1, sample$median_household_income / 10000,
+                     sample$unemployment_rate_pct), y_hist)
+    rows <- refits[refits$model == label, ]
+    stopifnot(identical(rows$term, c("income_10k", "unemployment_rate_pct")))
+    same(rows$n, rep(nrow(sample), 2))
+    same(rows$estimate, m$coefficients[2:3])
+    rss_hist <- sum(m$residuals^2)
+    tss_hist <- sum((y_hist - mean(y_hist))^2)
+    same(rows$r2, rep(1 - rss_hist / tss_hist, 2))
+    same(rows$adjusted_r2, rep(1 - (rss_hist / m$df.residual) /
+                                   (tss_hist / (nrow(sample) - 1)), 2))
+    same(rows$residual_se, rep(sqrt(rss_hist / m$df.residual), 2))
+  }
+  cat("PASS: historical sample membership, geographic coverage, descriptive comparisons and economic-only refits.\n")
+}

@@ -1,0 +1,17 @@
+"sample","variable","county_n","available_n","mean","median","q1","q3"
+"complete_weather_included","res_elec_mwh_pc",1937,1937,4.47284070823481,4.56893345294558,3.61268678515928,5.36346894270465
+"complete_weather_included","median_household_income",1937,1937,49141.6964377904,47422,41270,54407
+"complete_weather_included","unemployment_rate_pct",1937,1929,5.07667185069984,4.8,3.9,6
+"complete_weather_included","population",1937,1937,136484.314919979,35007,12892,102199
+"complete_weather_excluded","res_elec_mwh_pc",1205,1205,5.08171141806587,5.26371605428245,4.50849344906211,5.79249241113523
+"complete_weather_excluded","median_household_income",1205,1205,46094.9460580913,43884,37155,52478
+"complete_weather_excluded","unemployment_rate_pct",1205,1204,5.62574750830565,5.3,4.3,6.525
+"complete_weather_excluded","population",1205,1205,44969.331120332,18403,9681,38324
+"original_joint_included","res_elec_mwh_pc",1929,1929,4.47774943260743,4.57119778308255,3.6269262420946,5.36528596048982
+"original_joint_included","median_household_income",1929,1929,49045.2597200622,47396,41255,54358
+"original_joint_included","unemployment_rate_pct",1929,1929,5.07667185069984,4.8,3.9,6
+"original_joint_included","population",1929,1929,135190.019699326,34813,12716,101527
+"original_joint_excluded","res_elec_mwh_pc",1213,1213,5.06988957553212,5.26102660002207,4.49395195029316,5.79118724830448
+"original_joint_excluded","median_household_income",1213,1213,46268.4006595218,43923,37163,52757
+"original_joint_excluded","unemployment_rate_pct",1213,1204,5.62574750830565,5.3,4.3,6.525
+"original_joint_excluded","population",1213,1213,47631.1739488871,18542,9806,39175

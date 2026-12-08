@@ -20,7 +20,7 @@ The primary workflow uses base R and the committed data. The RDS preserves the u
 
 ## Historical degree-day coverage
 
-The progress report recorded 3,001 weather matches, 1,937 complete annual weather records and 1,929 complete weather/economic cases out of 3,142 baseline counties. The actual historical membership comparison is pending the original 2016 NaNDA input. Supply `data/external/nanda_degree_days_2016.csv` or prepare it from the original ICPSR dataset 14 TSV using the [external-data instructions](data/external/README.md). The final analysis automatically checks coverage and exports historical sensitivity tables when the file is present.
+The historical audit reproduced 3,001 weather matches, 1,937 complete annual weather records and 1,929 complete weather/economic cases out of 3,142 baseline counties. See the [sample accounting](outputs/final_economic_climate_zone/degree_day_sample_accounting.csv), [county comparisons](outputs/final_economic_climate_zone/degree_day_coverage_comparison.csv), [geographic coverage](outputs/final_economic_climate_zone/degree_day_coverage_by_state_abbr.csv), and [economic-only refits](outputs/final_economic_climate_zone/degree_day_economic_sample_sensitivity.csv). To reproduce the audit, supply the original derived CSV or prepare it from the original ICPSR dataset 14 TSV using the [external-data instructions](data/external/README.md). With the CSV available, both analysis and validation scripts include the historical audit.
 
 ## Earlier project work
 

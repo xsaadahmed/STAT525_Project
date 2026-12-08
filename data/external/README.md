@@ -91,7 +91,7 @@ After checks pass, it writes **22 columns** to separate `data/county_with_extern
 
 ## Provenance status
 
-ACS income and BLS unemployment: **supplied**, with coverage documented below. USDA RUCC: **supplied from the user-provided 2013 file**, with coverage below. All three canonical inputs are available; the final merge remains an explicit separate operation and has not been run by the price-analysis script. NaNDA climate is prepared by the script below but its generated CSV is not committed; reported weather coverage requires the original download to reproduce.
+ACS income and BLS unemployment: **supplied**, with coverage documented below. USDA RUCC: **supplied from the user-provided 2013 file**, with coverage below. All three canonical inputs are available; the final merge remains an explicit separate operation and has not been run by the price-analysis script. The NaNDA audit was reproduced using the original derived CSV supplied by Aidan. The input CSV is kept outside the repository.
 
 
 ### NaNDA county heating and cooling degree days, 2016
@@ -117,7 +117,19 @@ ACS income and BLS unemployment: **supplied**, with coverage documented below. U
   1064 had missing totals. The preparation script
   prints the FIPS codes found in only one of the two datasets.
 
-- **Reproduction and status.** The coverage above was reported in the original work. Neither the source nor its derived county file was located for this revision. The ICPSR download requires sign-in. Obtain the original dataset 14 delimited TSV and save it at `data/external/downloads/nanda_climate_data.tsv`. Run `Rscript R/prepare_nanda_climate.R` to create `data/external/nanda_degree_days_2016.csv`. Alternatively, obtain that exact derived file with incomplete county rows retained. Run the final analysis to verify reported coverage and produce county-level comparisons. [ICPSR dataset 14](https://www.icpsr.umich.edu/sites/nanda/view/studies/38858/datasets/14)
+- **Audit input.** Aidan supplied the derived `nanda_degree_days_2016.csv`, with
+  SHA-256 `f6f971dbe2ca7decb3f08fa737e6c6693adf9341d0cf78b226d2fe84a319b674`.
+  The audit reproduced the reported weather and joint sample counts, and a
+  separate CSV join verified county membership, geographic coverage, descriptive
+  comparisons and both economic-only refits. The annual totals were used as supplied.
+  The daily records are required to check how many days were missing for a county.
+- **Reproduction.** Place the derived CSV at `data/external/nanda_degree_days_2016.csv`
+  or set `STAT525_WEATHER_CSV` to a local path. Run
+  `Rscript R/04_final_economic_climate_zone.R` and
+  `Rscript R/validate_final_economic_climate_zone.R`. To regenerate the input from
+  daily data, place the original dataset 14 delimited TSV at
+  `data/external/downloads/nanda_climate_data.tsv` and run
+  `Rscript R/prepare_nanda_climate.R` first. [ICPSR dataset 14](https://www.icpsr.umich.edu/sites/nanda/view/studies/38858/datasets/14)
   
   
 ### BLS county unemployment, 2016
