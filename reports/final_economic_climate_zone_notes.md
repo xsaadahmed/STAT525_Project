@@ -31,9 +31,11 @@ for the economic variables as a block.
 | Climate zone | 3,133 | 0.1984 | 0.1966 | 1.068 |
 | Climate zone + income + unemployment | 3,133 | 0.2622 | 0.2601 | 1.025 |
 
-Adding the two economic predictors raised explained variation from 19.84% to
-26.22%, an increase of 6.38 percentage points. The economic block explained
-7.96% of the variation remaining after zone alone (partial R² = 0.0796).
+After adjusting for climate zone alone, adding income and unemployment raised
+R² from 19.84% to 26.22%, a gain of 6.38 percentage points. With state indicators
+in both models, the gain was 0.16 percentage points on the same counties.
+The economic block explained 7.96% of the variation remaining after zone alone
+(partial R² = 0.0796).
 The classical nested test gave F(2, 3123) = 135.06, p < 0.001 under the usual
 linear model assumptions. Nearly three quarters of the variation remained
 unexplained by the full model.
@@ -58,8 +60,10 @@ average electricity use between states. The second allowed the economic slopes
 to differ by climate zone, retaining both main terms. This uses 14 extra
 interaction coefficients. A separate inference check used CR1 standard errors
 clustered by state with a t reference on 49 degrees of freedom, allowing
-correlated errors within each of the 50 states. This assumes independent state
-clusters.
+correlated errors within 50 clusters covering 49 states and Washington, D.C.
+All eight Connecticut counties in the baseline were excluded because their
+unemployment rates were unavailable for the historical county identifiers.
+The calculation assumes independence across clusters.
 
 | Adjustment in both models | Reduced R² | R² after adding economics | Gain in R² |
 | --- | ---: | ---: | ---: |
@@ -81,15 +85,24 @@ which factors account for the change.
 | Climate zone and state | [−0.108, +0.005] | [−0.039, +0.014] |
 
 Clustering changes uncertainty while holding the fitted model fixed. Adding
-state indicators changes the model and the slopes. The climate-zone adjustment yields substantially wider clustered intervals than HC3. With
-state indicators, both clustered intervals include zero.
+state indicators changes the model and the slopes. In the model adjusted for climate zone alone, clustered intervals are
+substantially wider than HC3 intervals. With state indicators, both clustered
+intervals include zero, so the individual slopes are difficult to distinguish
+from zero under that model and variance estimate. The classical joint test in
+the model with state indicators gives F(2, 3074) = 7.37, p = 0.00064, under
+independent, constant-variance errors.
 
 Allowing both economic slopes to differ by climate zone raised in-sample R²
 from 26.22% to 29.71% (classical F(14, 3109) = 11.00, p < 0.001).
 This indicates better in-sample fit under a more flexible specification.
 The classical test relies on independent, constant-variance errors.
 Zone-specific estimates are exploratory, especially for zones with 7 and 9
-counties. The main slopes are pooled summaries across zones.
+counties. The income slope was positive in zone 2 (+0.060 MWh/person per
+$10,000, n = 242), and the unemployment slope was positive in zone 4
+(+0.024 MWh/person per percentage point, n = 832). These are point estimates.
+The positive estimates highlight differences in direction across zones and
+limit the interpretation of the pooled negative slopes as summaries across
+all zones.
 
 ## Diagnostics and interpretation
 
